@@ -1,0 +1,12 @@
+# Core dependencies
+claude-agent-sdk
+anthropic
+
+# PDF processing (for buffer overflow handling)
+PyMuPDF
+pypdf
+
+# Optional: Future enhancements (not currently used)
+# docling          # For advanced PDF extraction
+# docling[vlm]     # Vision language model support
+# playwright       # Handled via npx @playwright/mcp

@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Scraper Results Viewer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+        }
+
+        .directory-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c33;
+        }
+
+        .success {
+            background: #efe;
+            color: #3c3;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #3c3;
+        }
+
+        .stage-section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 25px;
+        }
+
+        .stage-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .stage-title {
+            font-size: 1.8em;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stage-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            background: #667eea;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.5em;
+            font-weight: bold;
+        }
+
+        .metadata {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+        }
+
+        .metadata-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .metadata-label {
+            font-weight: 600;
+            color: #666;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .metadata-value {
+            color: #333;
+            font-size: 1em;
+            word-break: break-word;
+        }
+
+        .restaurant-card {
+            background: #fafafa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+
+        .restaurant-name {
+            font-size: 1.5em;
+            color: #667eea;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .menu-section {
+            margin-top: 20px;
+        }
+
+        .menu-type {
+            font-size: 1.3em;
+            color: #764ba2;
+            margin: 20px 0 15px 0;
+            padding: 10px;
+            background: linear-gradient(135deg, #667eea22 0%, #764ba222 100%);
+            border-radius: 8px;
+            font-weight: 600;
+        }
+
+        .menu-items-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .menu-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .item-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        .item-price {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 1.05em;
+        }
+
+        .item-description {
+            color: #666;
+            font-size: 0.95em;
+            line-height: 1.4;
+            margin-bottom: 8px;
+        }
+
+        .item-category {
+            display: inline-block;
+            background: #667eea22;
+            color: #667eea;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            color: white;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+
+        .contact-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stage2-metadata {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 6px;
+            margin-top: 10px;
+        }
+
+        .accordion {
+            margin-top: 15px;
+        }
+
+        .accordion-button {
+            width: 100%;
+            text-align: left;
+            padding: 12px;
+            background: #f5f5f5;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            color: #667eea;
+            transition: background 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .accordion-button:hover {
+            background: #ebebeb;
+        }
+
+        .accordion-content {
+            display: none;
+            padding: 15px;
+            background: #fafafa;
+            border-radius: 6px;
+            margin-top: 5px;
+        }
+
+        .accordion-content.active {
+            display: block;
+        }
+
+        .restaurant-selector {
+            margin: 20px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .restaurant-selector h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            background: white;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        select:hover {
+            border-color: #667eea;
+        }
+
+        .menu-accordion {
+            margin-top: 15px;
+            border: 2px solid #f0f0f0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .menu-accordion-header {
+            width: 100%;
+            text-align: left;
+            padding: 15px 20px;
+            background: linear-gradient(135deg, #667eea22 0%, #764ba222 100%);
+            border: none;
+            cursor: pointer;
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #764ba2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s;
+        }
+
+        .menu-accordion-header:hover {
+            background: linear-gradient(135deg, #667eea33 0%, #764ba233 100%);
+        }
+
+        .menu-accordion-header.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .menu-accordion-body {
+            display: none;
+            padding: 20px;
+            background: white;
+        }
+
+        .menu-accordion-body.active {
+            display: block;
+        }
+
+        .menu-header-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex: 1;
+        }
+
+        .menu-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            background: white;
+            color: #667eea;
+            border-radius: 12px;
+            font-size: 0.7em;
+            font-weight: bold;
+        }
+
+        .menu-accordion-header.active .menu-badge {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+
+        .tool-calls-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .tool-call-stat {
+            background: white;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .tool-call-count {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .tool-call-name {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+            font-size: 1.1em;
+        }
+
+        .empty-state-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Restaurant Scraper Results Viewer</h1>
+
+            <div style="margin-bottom: 20px;">
+                <h3 style="margin-bottom: 10px; color: #667eea;">Upload Results File</h3>
+                <p style="margin-bottom: 10px; color: #666; font-size: 0.95em;">
+                    Upload the <strong>results.json</strong> file from your scraper output directory
+                </p>
+                <input type="file" id="consolidatedFile" accept=".json" onchange="handleConsolidatedUpload()"
+                       style="padding: 12px; border: 2px solid #667eea; border-radius: 6px; width: 100%; background: #f9f9ff;">
+            </div>
+
+            <div id="message"></div>
+        </div>
+
+        <div id="results"></div>
+    </div>
+
+    <script>
+        let currentData = null;
+
+        async function handleConsolidatedUpload() {
+            const consolidatedFile = document.getElementById('consolidatedFile').files[0];
+
+            if (!consolidatedFile) {
+                return;
+            }
+
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = '<div class="loading">Loading consolidated results...</div>';
+
+            try {
+                const text = await consolidatedFile.text();
+                const data = JSON.parse(text);
+
+                // Check if it's the correct format (using actual key names from results.json)
+                if (data.metadata && data.url_discovery && data.restaurant_scrape && data.file_parsing) {
+                    currentData = convertConsolidatedToViewerFormat(data);
+                    showMessage('Results loaded successfully!', 'success');
+                    renderResults();
+                } else {
+                    showMessage('Invalid results.json file format. Expected keys: metadata, url_discovery, restaurant_scrape, file_parsing', 'error');
+                }
+            } catch (error) {
+                showMessage(`Error loading consolidated file: ${error.message}`, 'error');
+                console.error('Error:', error);
+            }
+        }
+
+        function convertConsolidatedToViewerFormat(consolidated) {
+            // Convert consolidated format back to the format the renderer expects
+            // Map actual keys: url_discovery -> stage1, restaurant_scrape -> stage2, file_parsing -> stage3
+            const results = {
+                scrape_date: consolidated.metadata.scrape_date,
+                search_query: consolidated.metadata.search_query,
+                restaurants: []
+            };
+
+            // Build restaurants array from restaurant_scrape and file_parsing data
+            for (const restaurant of consolidated.restaurant_scrape.restaurants) {
+                const restaurantData = {
+                    url: restaurant.url,
+                    name: restaurant.name,
+                    phone: restaurant.phone,
+                    email: restaurant.email,
+                    address: restaurant.address,
+                    menus: []
+                };
+
+                // Add menus from file_parsing (grouped by restaurant)
+                const fileParsingRestaurant = consolidated.file_parsing.restaurants.find(
+                    r => r.restaurant_index === restaurant.index
+                );
+
+                if (fileParsingRestaurant && fileParsingRestaurant.menus) {
+                    for (const menu of fileParsingRestaurant.menus) {
+                        restaurantData.menus.push({
+                            type: menu.menu_type,
+                            url: menu.menu_url,
+                            extraction_source: menu.extraction_source,
+                            items_count: menu.items_count
+                        });
+                    }
+                }
+
+                results.restaurants.push(restaurantData);
+            }
+
+            // Store additional data for rendering
+            // Map: url_discovery -> stage1, restaurant_scrape -> stage2, file_parsing -> stage3
+            return {
+                results: results,
+                stage1_tool_calls: consolidated.url_discovery?.tool_calls,
+                consolidated_data: {
+                    metadata: consolidated.metadata,
+                    stage1: consolidated.url_discovery,
+                    stage2: consolidated.restaurant_scrape,
+                    stage3: consolidated.file_parsing
+                }
+            };
+        }
+
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.innerHTML = `<div class="${type}">${text}</div>`;
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 5000);
+        }
+
+        let selectedRestaurantIndex = 1;
+
+        async function renderResults() {
+            const resultsDiv = document.getElementById('results');
+            const data = currentData.results;
+
+            if (!data || !data.restaurants || data.restaurants.length === 0) {
+                resultsDiv.innerHTML = `
+                    <div class="stage-section empty-state">
+                        <div class="empty-state-icon">🍽️</div>
+                        <div>No restaurants found in this dataset</div>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+
+            // Stage 1: Search Results Overview
+            html += renderStage1(data);
+
+            // Restaurant Selector (always show)
+            html += renderRestaurantSelector(data.restaurants);
+
+            // Stage 2 & 3: Selected restaurant
+            const restaurant = data.restaurants[selectedRestaurantIndex - 1];
+            if (restaurant) {
+                html += await renderStage2(restaurant, selectedRestaurantIndex);
+                html += await renderStage3(restaurant, selectedRestaurantIndex);
+            }
+
+            resultsDiv.innerHTML = html;
+        }
+
+        function renderRestaurantSelector(restaurants) {
+            return `
+                <div class="restaurant-selector">
+                    <h3>Select Restaurant to View</h3>
+                    <select id="restaurantSelect" onchange="handleRestaurantChange(this.value)">
+                        ${restaurants.map((r, idx) => `
+                            <option value="${idx + 1}" ${idx + 1 === selectedRestaurantIndex ? 'selected' : ''}>
+                                ${r.name} - ${r.menus.length} menu(s)
+                            </option>
+                        `).join('')}
+                    </select>
+                </div>
+            `;
+        }
+
+        function handleRestaurantChange(index) {
+            selectedRestaurantIndex = parseInt(index);
+            renderResults();
+        }
+
+        function renderStage1(data) {
+            const totalRestaurants = data.restaurants.length;
+            const totalMenus = data.restaurants.reduce((sum, r) => sum + (r.menus?.length || 0), 0);
+            const totalItems = data.restaurants.reduce((sum, r) =>
+                sum + r.menus.reduce((menuSum, m) => menuSum + (m.items_count || 0), 0), 0
+            );
+
+            // Get cost and token info from consolidated data
+            const metadata = currentData.consolidated_data?.metadata || {};
+            const totalCost = metadata.total_cost_usd || 0;
+
+            // Calculate total tokens from all stage tool calls
+            let totalTokens = 0;
+            let inputTokens = 0;
+            let outputTokens = 0;
+
+            // Stage 1 tokens
+            if (currentData.stage1_tool_calls?.tool_calls) {
+                const stage1Summary = getTokenSummary(currentData.stage1_tool_calls);
+                totalTokens += stage1Summary.total;
+                inputTokens += stage1Summary.input;
+                outputTokens += stage1Summary.output;
+            }
+
+            // Stage 2 tokens (all restaurants)
+            if (currentData.consolidated_data?.stage2?.restaurants) {
+                for (const restaurant of currentData.consolidated_data.stage2.restaurants) {
+                    if (restaurant.tool_calls) {
+                        const stage2Summary = getTokenSummary(restaurant.tool_calls);
+                        totalTokens += stage2Summary.total;
+                        inputTokens += stage2Summary.input;
+                        outputTokens += stage2Summary.output;
+                    }
+                }
+            }
+
+            // Stage 3 tokens (all menus, now grouped by restaurant)
+            if (currentData.consolidated_data?.stage3?.restaurants) {
+                for (const restaurant of currentData.consolidated_data.stage3.restaurants) {
+                    if (restaurant.menus) {
+                        for (const menu of restaurant.menus) {
+                            if (menu.tool_calls) {
+                                const stage3Summary = getTokenSummary(menu.tool_calls);
+                                totalTokens += stage3Summary.total;
+                                inputTokens += stage3Summary.input;
+                                outputTokens += stage3Summary.output;
+                            }
+                        }
+                    }
+                }
+            }
+
+            let toolCallsHtml = '';
+            if (currentData.stage1_tool_calls) {
+                const toolCallsSummary = summarizeToolCalls(currentData.stage1_tool_calls);
+                toolCallsHtml = `
+                    <div class="accordion">
+                        <button class="accordion-button" onclick="toggleAccordion(this)">
+                            <span>Stage 1 Tool Calls (${toolCallsSummary.total})</span>
+                            <span>▼</span>
+                        </button>
+                        <div class="accordion-content">
+                            <div class="tool-calls-summary">
+                                ${Object.entries(toolCallsSummary.byTool).map(([tool, count]) => `
+                                    <div class="tool-call-stat">
+                                        <div class="tool-call-count">${count}</div>
+                                        <div class="tool-call-name">${tool}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="stage-section">
+                    <div class="stage-header">
+                        <h2 class="stage-title">
+                            <span class="stage-badge">Stage 1</span>
+                            Search & Discovery
+                        </h2>
+                    </div>
+
+                    <div class="stats-bar">
+                        <div class="stat-item">
+                            <div class="stat-number">${totalRestaurants}</div>
+                            <div class="stat-label">Restaurants Found</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">${totalMenus}</div>
+                            <div class="stat-label">Total Menus</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">${totalItems}</div>
+                            <div class="stat-label">Total Items</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number">$${totalCost.toFixed(4)}</div>
+                            <div class="stat-label">Total Cost</div>
+                        </div>
+                        ${totalTokens > 0 ? `
+                        <div class="stat-item">
+                            <div class="stat-number">${(totalTokens / 1000).toFixed(1)}K</div>
+                            <div class="stat-label">Total Tokens</div>
+                        </div>
+                        ` : ''}
+                    </div>
+
+                    <div class="metadata">
+                        <div class="metadata-item">
+                            <div class="metadata-label">Search Query</div>
+                            <div class="metadata-value">${data.search_query || 'N/A'}</div>
+                        </div>
+                        <div class="metadata-item">
+                            <div class="metadata-label">Scrape Date</div>
+                            <div class="metadata-value">${new Date(data.scrape_date).toLocaleString()}</div>
+                        </div>
+                        ${inputTokens > 0 ? `
+                        <div class="metadata-item">
+                            <div class="metadata-label">Input Tokens</div>
+                            <div class="metadata-value">${inputTokens.toLocaleString()}</div>
+                        </div>
+                        ` : ''}
+                        ${outputTokens > 0 ? `
+                        <div class="metadata-item">
+                            <div class="metadata-label">Output Tokens</div>
+                            <div class="metadata-value">${outputTokens.toLocaleString()}</div>
+                        </div>
+                        ` : ''}
+                    </div>
+
+                    ${toolCallsHtml}
+
+                    <div style="margin-top: 20px;">
+                        ${data.restaurants.map((r, idx) => `
+                            <div style="padding: 10px; background: #f9f9f9; border-radius: 6px; margin-bottom: 10px;">
+                                <strong>Restaurant ${idx + 1}:</strong> ${r.name} - ${r.menus.length} menu(s)
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function getTokenSummary(toolCallsData) {
+            const summary = { total: 0, input: 0, output: 0 };
+
+            const calls = toolCallsData.tool_calls || [];
+            for (const call of calls) {
+                if (call.result && call.result.usage) {
+                    summary.input += call.result.usage.input_tokens || 0;
+                    summary.output += call.result.usage.output_tokens || 0;
+                }
+            }
+
+            summary.total = summary.input + summary.output;
+            return summary;
+        }
+
+        async function renderStage2(restaurant, restaurantIndex) {
+            // Load stage 2 tool calls from consolidated data
+            let stage2ToolCalls = null;
+
+            const restaurantData = currentData.consolidated_data.stage2.restaurants.find(
+                r => r.index === restaurantIndex
+            );
+            stage2ToolCalls = restaurantData?.tool_calls || null;
+
+            let toolCallsHtml = '';
+            if (stage2ToolCalls) {
+                const toolCallsSummary = summarizeToolCalls(stage2ToolCalls);
+                toolCallsHtml = `
+                    <div class="accordion">
+                        <button class="accordion-button" onclick="toggleAccordion(this)">
+                            <span>Stage 2 Tool Calls (${toolCallsSummary.total})</span>
+                            <span>▼</span>
+                        </button>
+                        <div class="accordion-content">
+                            <div class="tool-calls-summary">
+                                ${Object.entries(toolCallsSummary.byTool).map(([tool, count]) => `
+                                    <div class="tool-call-stat">
+                                        <div class="tool-call-count">${count}</div>
+                                        <div class="tool-call-name">${tool}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="stage-section">
+                    <div class="stage-header">
+                        <h2 class="stage-title">
+                            <span class="stage-badge">Stage 2</span>
+                            Restaurant Details
+                        </h2>
+                    </div>
+
+                    <div class="restaurant-card">
+                        <div class="restaurant-name">${restaurant.name}</div>
+
+                        <div class="contact-info">
+                            <div class="metadata-item">
+                                <div class="metadata-label">Website</div>
+                                <div class="metadata-value">
+                                    <a href="${restaurant.url}" target="_blank" style="color: #667eea;">${restaurant.url}</a>
+                                </div>
+                            </div>
+                            ${restaurant.phone ? `
+                                <div class="metadata-item">
+                                    <div class="metadata-label">Phone</div>
+                                    <div class="metadata-value">${restaurant.phone}</div>
+                                </div>
+                            ` : ''}
+                            ${restaurant.email ? `
+                                <div class="metadata-item">
+                                    <div class="metadata-label">Email</div>
+                                    <div class="metadata-value">${restaurant.email}</div>
+                                </div>
+                            ` : ''}
+                            ${restaurant.address ? `
+                                <div class="metadata-item">
+                                    <div class="metadata-label">Address</div>
+                                    <div class="metadata-value">${restaurant.address}</div>
+                                </div>
+                            ` : ''}
+                        </div>
+
+                        ${toolCallsHtml}
+
+                        <div class="menu-section">
+                            <h3 style="color: #764ba2; margin: 20px 0 10px 0;">Discovered Menus</h3>
+                            ${restaurant.menus.map(menu => `
+                                <div style="padding: 10px; background: #f9f9f9; border-radius: 6px; margin-bottom: 8px;">
+                                    <strong>${menu.type}</strong> - ${menu.items_count} items
+                                    <span style="color: #666; font-size: 0.9em; margin-left: 10px;">
+                                        (Source: ${menu.extraction_source})
+                                    </span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function renderStage3(restaurant, restaurantIndex) {
+            let html = `
+                <div class="stage-section">
+                    <div class="stage-header">
+                        <h2 class="stage-title">
+                            <span class="stage-badge">Stage 3</span>
+                            Menu Items Extraction
+                        </h2>
+                    </div>
+                    <div class="restaurant-card">
+                        <div class="restaurant-name">${restaurant.name}</div>
+            `;
+
+            let menuIndex = 0;
+            for (const menu of restaurant.menus) {
+                menuIndex++;
+                const menuTypeLower = menu.type.toLowerCase().replace(/\s+/g, '-').replace(/&/g, '');
+                const menuId = `menu-${restaurantIndex}-${menuIndex}`;
+
+                let menuItems = null;
+                let menuMetadata = null;
+                let stage3ToolCalls = null;
+
+                // Get menu data from consolidated data (now grouped by restaurant)
+                const stage3Restaurant = currentData.consolidated_data.stage3.restaurants.find(
+                    r => r.restaurant_index === restaurantIndex
+                );
+
+                if (stage3Restaurant && stage3Restaurant.menus) {
+                    const menuData = stage3Restaurant.menus.find(
+                        m => m.menu_type.toLowerCase().replace(/\s+/g, '-').replace(/&/g, '') === menuTypeLower
+                    );
+
+                    if (menuData) {
+                        menuItems = { items: menuData.items };
+                        menuMetadata = menuData.metadata;
+                        stage3ToolCalls = menuData.tool_calls;
+                    }
+                }
+
+                // Build menu accordion
+                html += `
+                    <div class="menu-accordion">
+                        <button class="menu-accordion-header ${menuIndex === 1 ? 'active' : ''}" onclick="toggleMenuAccordion('${menuId}', this)">
+                            <div class="menu-header-info">
+                                <span>${menu.type} Menu</span>
+                                <span class="menu-badge">${menu.items_count} items</span>
+                                ${menuMetadata ? `<span class="menu-badge">${menuMetadata.extraction_source}</span>` : ''}
+                            </div>
+                            <span>${menuIndex === 1 ? '▲' : '▼'}</span>
+                        </button>
+                        <div class="menu-accordion-body ${menuIndex === 1 ? 'active' : ''}" id="${menuId}">
+                `;
+
+                // Menu metadata
+                if (menuMetadata) {
+                    html += `
+                        <div class="stage2-metadata">
+                            ${menuMetadata.menu_url ? `
+                                <div class="metadata-item">
+                                    <div class="metadata-label">Menu URL</div>
+                                    <div class="metadata-value">
+                                        <a href="${menuMetadata.menu_url}" target="_blank" style="color: #667eea; font-size: 0.9em;">View Menu</a>
+                                    </div>
+                                </div>
+                            ` : ''}
+                            ${menuMetadata.collection_date ? `
+                                <div class="metadata-item">
+                                    <div class="metadata-label">Collection Date</div>
+                                    <div class="metadata-value">${menuMetadata.collection_date}</div>
+                                </div>
+                            ` : ''}
+                            ${menuMetadata.screenshot_saved ? `
+                                <div class="metadata-item">
+                                    <div class="metadata-label">Screenshot</div>
+                                    <div class="metadata-value">✓ Saved</div>
+                                </div>
+                            ` : ''}
+                            ${menuMetadata.html_saved ? `
+                                <div class="metadata-item">
+                                    <div class="metadata-label">HTML</div>
+                                    <div class="metadata-value">✓ Saved</div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }
+
+                // Tool calls summary
+                if (stage3ToolCalls) {
+                    const toolCallsSummary = summarizeToolCalls(stage3ToolCalls);
+                    html += `
+                        <div class="accordion" style="margin-top: 15px;">
+                            <button class="accordion-button" onclick="toggleAccordion(this)">
+                                <span>Stage 3 Tool Calls (${toolCallsSummary.total})</span>
+                                <span>▼</span>
+                            </button>
+                            <div class="accordion-content">
+                                <div class="tool-calls-summary">
+                                    ${Object.entries(toolCallsSummary.byTool).map(([tool, count]) => `
+                                        <div class="tool-call-stat">
+                                            <div class="tool-call-count">${count}</div>
+                                            <div class="tool-call-name">${tool}</div>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+
+                // Menu items
+                if (menuItems && menuItems.items && menuItems.items.length > 0) {
+                    html += `<div class="menu-items-grid" style="margin-top: 15px;">`;
+                    for (const item of menuItems.items) {
+                        html += `
+                            <div class="menu-item">
+                                <div class="item-name">${item.name || 'Unnamed Item'}</div>
+                                ${item.price ? `<div class="item-price">${item.price}</div>` : ''}
+                                ${item.description ? `<div class="item-description">${item.description}</div>` : ''}
+                                ${item.category ? `<div class="item-category">${item.category}</div>` : ''}
+                            </div>
+                        `;
+                    }
+                    html += `</div>`;
+                } else {
+                    html += `<div style="color: #999; padding: 20px; text-align: center;">No items found for this menu</div>`;
+                }
+
+                html += `
+                        </div>
+                    </div>
+                `;
+            }
+
+            html += `</div></div>`;
+            return html;
+        }
+
+        function toggleMenuAccordion(menuId, button) {
+            const body = document.getElementById(menuId);
+            const arrow = button.querySelector('span:last-child');
+
+            if (body.classList.contains('active')) {
+                body.classList.remove('active');
+                button.classList.remove('active');
+                arrow.textContent = '▼';
+            } else {
+                body.classList.add('active');
+                button.classList.add('active');
+                arrow.textContent = '▲';
+            }
+        }
+
+        function summarizeToolCalls(toolCalls) {
+            const summary = {
+                total: 0,
+                byTool: {}
+            };
+
+            // Handle both array format and object format with tool_calls array
+            let callsArray = [];
+            if (Array.isArray(toolCalls)) {
+                callsArray = toolCalls;
+            } else if (toolCalls && toolCalls.tool_calls && Array.isArray(toolCalls.tool_calls)) {
+                callsArray = toolCalls.tool_calls;
+            }
+
+            summary.total = callsArray.length;
+            callsArray.forEach(call => {
+                const toolName = call.tool_name || call.name || 'Unknown';
+                summary.byTool[toolName] = (summary.byTool[toolName] || 0) + 1;
+            });
+
+            return summary;
+        }
+
+        function toggleAccordion(button) {
+            const content = button.nextElementSibling;
+            const arrow = button.querySelector('span:last-child');
+
+            if (content.classList.contains('active')) {
+                content.classList.remove('active');
+                arrow.textContent = '▼';
+            } else {
+                content.classList.add('active');
+                arrow.textContent = '▲';
+            }
+        }
+
+    </script>
+</body>
+</html>
