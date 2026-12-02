@@ -2,6 +2,8 @@
 
 A production-ready restaurant menu scraper built with Anthropic's Claude Agent SDK. This system demonstrates intelligent web scraping using AI agents that navigate websites like humans, adapting to different structures without brittle CSS selectors.
 
+📖 **Read the write-up:** [Building an Agentic Web Scraper with the Claude Agent SDK + Playwright MCP (Medium)](https://medium.com/@sal_50154/building-an-agentic-web-scraper-with-the-claude-agent-sdk-playwright-mcp-tips-tricks-and-06238776abc0)
+
 ![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)
 ![Claude Agent SDK](https://img.shields.io/badge/Claude-Agent%20SDK-orange.svg)
 ![MCP](https://img.shields.io/badge/MCP-Playwright-green.svg)
